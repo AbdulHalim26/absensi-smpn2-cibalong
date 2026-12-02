@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Absensi Siswa | SMP Negeri 2 Cibalong</title>
+  <link rel="icon" type="image/jpeg" href="assets/smpn2-cibalong.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261202">
+</head>
+<body>
+  <!-- HEADER MINIMALIS -->
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="logo-slot" title="SMP Negeri 2 Cibalong">
+          <img src="assets/smpn2-cibalong.jpeg" alt="Logo SMP Negeri 2 Cibalong" class="school-logo-img">
+          <div class="logo-placeholder" aria-hidden="true">
+            <span class="logo-initials">S2</span>
+          </div>
+        </div>
+        <div class="brand-text">
+          <h1>SMP Negeri 2 Cibalong</h1>
+          <p>Sistem Informasi Absensi Siswa</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="demoBadge" class="mode-badge hidden">Mode Simulasi</span>
+        <div id="userChip" class="user-chip hidden">
+          <span id="userChipName"></span>
+          <small id="userChipRole"></small>
+        </div>
+        <button id="logoutBtn" class="btn btn-outline btn-sm hidden" type="button">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content no-print">
+    <!-- HALAMAN LOGIN -->
+    <section id="loginView" class="login-wrap">
+      <div class="card login-card">
+        <div class="login-header">
+          <div class="logo-slot logo-slot-lg" title="Logo SMP Negeri 2 Cibalong">
+            <img src="assets/smpn2-cibalong.jpeg" alt="Logo SMP Negeri 2 Cibalong" class="school-logo-img">
+            <div class="logo-placeholder" aria-hidden="true">
+              <span class="logo-initials">SMPN 2</span>
+            </div>
+          </div>
+          <p class="eyebrow">Portal Absensi Sekolah</p>
+          <h2>Masuk ke Sistem</h2>
+          <p class="muted">Gunakan akun Guru atau Staff TU yang telah didaftarkan sekolah.</p>
+        </div>
+
+        <form id="loginForm" class="stack-md">
+          <label class="field">
+            <span>Email Sekolah</span>
+            <input id="email" type="email" autocomplete="username" required placeholder="nama@smpn2cibalong.sch.id">
+          </label>
+          <label class="field">
+            <span>Kata Sandi</span>
+            <input id="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi">
+          </label>
+          <button id="loginSubmitBtn" class="btn btn-primary btn-block" type="submit">Masuk</button>
+        </form>
+
+        <p id="loginMessage" class="feedback" role="status" aria-live="polite"></p>
+
+        <!-- Panel Mode Simulasi (tampil otomatis jika Supabase belum diisi di config.js) -->
+        <div id="demoBox" class="demo-box hidden">
+          <div class="demo-box-head">
+            <strong>Uji Coba Lokal (Mode Simulasi)</strong>
+            <p class="muted">Konfigurasi Supabase di <code>config.js</code> belum diisi. Coba seluruh fitur menggunakan data contoh lokal.</p>
+          </div>
+          <div class="demo-actions">
+            <button id="demoAdminBtn" class="btn btn-secondary" type="button">Admin / Staff TU</button>
+            <button id="demoGuruBtn" class="btn btn-outline" type="button">Guru</button>
+          </div>
+        </div>
+
+        <p class="login-footnote">Belum punya akun atau lupa kata sandi? Hubungi Staff TU sekolah.</p>
+      </div>
+    </section>
+
+    <!-- HALAMAN UTAMA APLIKASI -->
+    <section id="appView" class="hidden">
+      <div class="page-intro">
+        <div>
+          <p class="eyebrow" id="roleEyebrow">Portal Petugas</p>
+          <h2 id="welcomeTitle">Selamat datang</h2>
+          <p id="welcomeSub" class="muted"></p>
+        </div>
+        <div class="date-pill" id="todayLabel"></div>
+      </div>
+
+      <nav class="tabs" aria-label="Menu utama">
+        <button class="tab active" data-tab="dashboard" type="button">Ringkasan</button>
+        <button class="tab" data-tab="scan" type="button">Pindai QR &amp; Input</button>
+        <button class="tab" data-tab="students" type="button">Data Siswa</button>
+        <button class="tab" data-tab="reports" type="button">Rekap &amp; Excel</button>
+        <button class="tab admin-only" data-tab="users" type="button">Panduan Akun</button>
+      </nav>
+
+      <!-- TAB 1: RINGKASAN -->
+      <section class="tabview" id="tab-dashboard">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label"><span class="dot dot-slate"></span>Total Siswa Aktif</span>
+            <strong class="stat-value" id="statStudents">0</strong>
+            <span class="stat-note">Terdaftar di kelas VII–IX</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label"><span class="dot dot-ok"></span>Hadir &amp; Terlambat</span>
+            <strong class="stat-value" id="statPresent">0</strong>
+            <span class="stat-note" id="statPresentDetail">0 tepat waktu · 0 terlambat</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label"><span class="dot dot-warn"></span>Izin &amp; Sakit</span>
+            <strong class="stat-value" id="statExcused">0</strong>
+            <span class="stat-note" id="statAlpaDetail">0 alpa tercatat</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label"><span class="dot dot-muted"></span>Belum Tercatat</span>
+            <strong class="stat-value" id="statMissing">0</strong>
+            <span class="stat-note">Menunggu absensi hari ini</span>
+          </article>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Kehadiran Hari Ini</h3>
+              <p class="muted">Daftar catatan absensi terbaru pada hari ini.</p>
+            </div>
+            <div class="head-actions">
+              <input id="dashboardSearch" class="input-sm" type="search" placeholder="Cari nama atau kelas…">
+              <button class="btn btn-outline btn-sm" id="refreshBtn" type="button">Muat Ulang</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Nama Siswa</th>
+                  <th>Kelas</th>
+                  <th>Status</th>
+                  <th>Keterangan</th>
+                  <th>Pencatat</th>
+                  <th class="admin-only col-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="recentRows">
+                <tr><td colspan="7" class="empty-cell">Memuat data…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PINDAI QR & INPUT MANUAL -->
+      <section class="tabview hidden" id="tab-scan">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Pindai Kartu QR Siswa</h3>
+                <p class="muted">Arahkan kamera ke kartu QR siswa. Memerlukan HTTPS atau localhost.</p>
+              </div>
+            </div>
+
+            <div class="scan-controls">
+              <label class="field-inline">
+                <span>Status</span>
+                <select id="scanStatus">
+                  <option value="Hadir">Hadir</option>
+                  <option value="Terlambat">Terlambat</option>
+                </select>
+              </label>
+              <label class="check-inline">
+                <input id="continuousScan" type="checkbox" checked>
+                <span>Pindai beruntun (jeda 2,5 dtk)</span>
+              </label>
+            </div>
+
+            <div id="reader" class="qr-reader-box">
+              <p class="reader-hint">Tekan <strong>Mulai Kamera</strong> untuk membuka pemindai QR.</p>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="startScan" type="button">Mulai Kamera</button>
+              <button class="btn btn-outline" id="stopScan" type="button" disabled>Hentikan Kamera</button>
+            </div>
+
+            <div id="scanMessage" class="scan-banner hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Input Manual</h3>
+                <p class="muted">Untuk mencatat izin, sakit, alpa, atau saat kamera tidak digunakan.</p>
+              </div>
+            </div>
+
+            <form id="manualForm" class="stack-md">
+              <label class="field">
+                <span>Cari Siswa (Nama / NIS / ID QR)</span>
+                <input id="manualStudentInput" list="studentOptions" required autocomplete="off" placeholder="Ketik nama, NIS, atau tempel ID QR…">
+                <datalist id="studentOptions"></datalist>
+                <small class="field-help">Pilih dari daftar saran atau tempel langsung ID QR siswa.</small>
+              </label>
+
+              <label class="field">
+                <span>Status Kehadiran</span>
+                <select id="manualStatus">
+                  <option value="Hadir">Hadir</option>
+                  <option value="Terlambat">Terlambat</option>
+                  <option value="Sakit">Sakit</option>
+                  <option value="Izin">Izin</option>
+                  <option value="Alpa">Alpa</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Keterangan <span class="opt">(opsional)</span></span>
+                <input id="manualNote" type="text" maxlength="140" placeholder="Contoh: Surat dokter, izin acara keluarga">
+              </label>
+
+              <button class="btn btn-primary btn-block" type="submit">Simpan Absensi</button>
+            </form>
+            <p id="manualMessage" class="feedback" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATA SISWA -->
+      <section class="tabview hidden" id="tab-students">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Data Siswa</h3>
+              <p class="muted">Daftar siswa kelas VII, VIII, dan IX beserta kartu QR masing-masing.</p>
+            </div>
+            <button id="addStudentToggle" class="btn btn-primary btn-sm admin-only" type="button">+ Tambah Siswa</button>
+          </div>
+
+          <form id="studentForm" class="sub-panel hidden admin-only">
+            <div class="sub-panel-head">
+              <h4 id="studentFormTitle">Tambah Siswa Baru</h4>
+              <button type="button" id="cancelStudent" class="btn-link">Tutup</button>
+            </div>
+            <input type="hidden" id="editStudentId">
+            <div class="form-grid">
+              <label class="field">
+                <span>Nama Lengkap</span>
+                <input id="studentName" type="text" required placeholder="Contoh: Ahmad Fauzan">
+              </label>
+              <label class="field">
+                <span>NIS</span>
+                <input id="studentNis" type="text" required placeholder="Contoh: 252607001">
+              </label>
+              <label class="field">
+                <span>Kelas</span>
+                <select id="studentClass">
+                  <option value="VII">VII</option>
+                  <option value="VIII">VIII</option>
+                  <option value="IX">IX</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Rombel</span>
+                <input id="studentRoom" type="text" required maxlength="10" placeholder="Contoh: A">
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="studentSubmitBtn" class="btn btn-primary" type="submit">Simpan Data Siswa</button>
+              <button type="button" id="resetStudentBtn" class="btn btn-outline">Batal</button>
+            </div>
+          </form>
+
+          <div class="filter-bar">
+            <input id="studentSearch" type="search" placeholder="Cari nama, NIS, atau rombel…">
+            <select id="classFilter" aria-label="Filter kelas">
+              <option value="">Semua Kelas</option>
+              <option value="VII">Kelas VII</option>
+              <option value="VIII">Kelas VIII</option>
+              <option value="IX">Kelas IX</option>
+            </select>
+            <select id="statusFilter" class="admin-only" aria-label="Filter status siswa">
+              <option value="active">Siswa Aktif</option>
+              <option value="inactive">Siswa Nonaktif</option>
+              <option value="all">Semua Status</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Siswa</th>
+                  <th>NIS</th>
+                  <th>Kelas</th>
+                  <th>Status</th>
+                  <th>Kartu QR</th>
+                  <th class="admin-only col-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="studentRows">
+                <tr><td colspan="6" class="empty-cell">Memuat data…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: REKAP & EXCEL -->
+      <section class="tabview hidden" id="tab-reports">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Rekap Kehadiran &amp; Ekspor Excel</h3>
+              <p class="muted">Filter berdasarkan rentang tanggal, kelas, dan status lalu unduh dalam format Excel (.xlsx).</p>
+            </div>
+          </div>
+
+          <div class="filter-bar filter-report">
+            <label class="field">
+              <span>Dari Tanggal</span>
+              <input id="dateFrom" type="date">
+            </label>
+            <label class="field">
+              <span>Sampai Tanggal</span>
+              <input id="dateTo" type="date">
+            </label>
+            <label class="field">
+              <span>Kelas</span>
+              <select id="reportClass">
+                <option value="">Semua Kelas</option>
+                <option value="VII">Kelas VII</option>
+                <option value="VIII">Kelas VIII</option>
+                <option value="IX">Kelas IX</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="reportStatus">
+                <option value="">Semua Status</option>
+                <option value="Hadir">Hadir</option>
+                <option value="Terlambat">Terlambat</option>
+                <option value="Sakit">Sakit</option>
+                <option value="Izin">Izin</option>
+                <option value="Alpa">Alpa</option>
+              </select>
+            </label>
+            <div class="filter-actions">
+              <button id="loadReport" class="btn btn-secondary" type="button">Tampilkan</button>
+              <button id="exportExcel" class="btn btn-primary" type="button">Ekspor Excel</button>
+            </div>
+          </div>
+
+          <div id="reportSummary" class="report-summary hidden"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Waktu</th>
+                  <th>Nama Siswa</th>
+                  <th>NIS</th>
+                  <th>Kelas</th>
+                  <th>Status</th>
+                  <th>Keterangan</th>
+                  <th>Pencatat</th>
+                  <th class="admin-only col-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="reportRows">
+                <tr><td colspan="9" class="empty-cell">Pilih rentang tanggal lalu tekan Tampilkan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="reportMessage" class="feedback" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- TAB 5: PANDUAN AKUN (ADMIN) -->
+      <section class="tabview hidden" id="tab-users">
+        <div class="card prose">
+          <div class="card-head">
+            <div>
+              <h3>Pengelolaan Akun Guru &amp; Staff TU</h3>
+              <p class="muted">Pendaftaran akun dilakukan melalui Supabase Dashboard demi keamanan data siswa.</p>
+            </div>
+          </div>
+          <ol class="guide-list">
+            <li>Buka <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Supabase Dashboard</a> lalu pilih proyek SMP Negeri 2 Cibalong.</li>
+            <li>Masuk ke menu <strong>Authentication → Users</strong>, lalu klik <strong>Add user</strong>.</li>
+            <li>Masukkan email dan kata sandi awal untuk Guru atau Staff TU, lalu simpan.</li>
+            <li>Salin <strong>User UID</strong> dari pengguna yang baru dibuat.</li>
+            <li>Buka menu <strong>SQL Editor</strong> dan jalankan perintah berikut (ganti UID, Nama, dan Role <code>admin</code> atau <code>guru</code>):
+              <pre><code>insert into public.profiles (id, full_name, role)
+values ('GANTI-DENGAN-USER-UUID', 'Nama Lengkap Guru/TU', 'guru')
+on conflict (id) do update set full_name = excluded.full_name, role = excluded.role;</code></pre>
+            </li>
+            <li>Sampaikan kredensial secara aman kepada yang bersangkutan.</li>
+          </ol>
+          <div class="notice-warn">
+            <strong>Penting:</strong> Jangan pernah memasukkan <code>service_role</code> key ke dalam <code>config.js</code>. Website hanya menggunakan <code>anon / publishable key</code> dengan keamanan Row Level Security (RLS).
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container">
+      &copy; <span id="year"></span> SMP Negeri 2 Cibalong · Sistem Absensi Internal Sekolah
+    </div>
+  </footer>
+
+  <!-- MODAL KARTU QR SISWA (Sekaligus Area Cetak) -->
+  <div id="qrModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card">
+      <div class="modal-head no-print">
+        <h3 id="qrModalTitle">Kartu QR Absensi</h3>
+        <button type="button" id="closeQrModal" class="btn-icon" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div id="qrPrintableCard" class="qr-card-print">
+        <div class="qr-card-header">
+          <div class="logo-slot logo-slot-sm">
+            <img src="assets/smpn2-cibalong.jpeg" alt="Logo SMP Negeri 2 Cibalong" class="school-logo-img">
+            <div class="logo-placeholder" aria-hidden="true">
+              <span class="logo-initials">S2</span>
+            </div>
+          </div>
+          <div>
+            <strong>SMP NEGERI 2 CIBALONG</strong>
+            <span>Kartu Absensi Siswa</span>
+          </div>
+        </div>
+        <div id="qrCanvasBox" class="qr-canvas-box"></div>
+        <div class="qr-student-info">
+          <h4 id="qrStudentName">-</h4>
+          <p id="qrStudentMeta">-</p>
+          <code id="qrStudentId">-</code>
+        </div>
+      </div>
+
+      <div class="modal-actions no-print">
+        <button type="button" id="printQrBtn" class="btn btn-primary">Cetak Kartu</button>
+        <button type="button" id="downloadQrBtn" class="btn btn-secondary">Unduh PNG</button>
+        <button type="button" id="copyQrIdBtn" class="btn btn-outline">Salin ID</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KOREKSI ABSENSI (ADMIN) -->
+  <div id="editAttendanceModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="editAttTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3 id="editAttTitle">Koreksi Catatan Absensi</h3>
+        <button type="button" id="closeEditAttModal" class="btn-icon" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="editAttendanceForm" class="stack-md">
+        <input type="hidden" id="editAttId">
+        <p id="editAttStudentInfo" class="muted"></p>
+        <label class="field">
+          <span>Status Kehadiran</span>
+          <select id="editAttStatus">
+            <option value="Hadir">Hadir</option>
+            <option value="Terlambat">Terlambat</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Izin">Izin</option>
+            <option value="Alpa">Alpa</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Keterangan</span>
+          <input id="editAttNote" type="text" maxlength="140" placeholder="Keterangan tambahan (opsional)">
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+          <button type="button" id="cancelEditAttBtn" class="btn btn-outline">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="globalMessage" class="toast hidden no-print" role="status" aria-live="polite"></div>
+
+  <!-- PUSTAKA EKSTERNAL (Versi Dipin) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="config.js?v=20261202"></script>
+  <script src="app.js?v=20261202"></script>
+</body>
+</html>
